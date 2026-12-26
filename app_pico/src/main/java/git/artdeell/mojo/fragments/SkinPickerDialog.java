@@ -48,9 +48,10 @@ final class SkinPickerDialog {
                     {"quloqchin", "Geymer"}, {"quruvchi", "Quruvchi"}, {"bitiruvchi", "Bitiruvchi"}},
             {{"", "Qanotsiz"}, {"farishta", "Farishta"}, {"ajdar", "Ajdar"}, {"kapalak", "Kapalak"},
                     {"yarasa", "Yarasa"}, {"qaqnus", "Qaqnus"}, {"muz", "Muz"}, {"burgut", "Burgut"}},
-            {{"", "Kiyimsiz"}, {"p_shoh", "★ Shoh toji"}, {"p_olmos", "★ Olmos toj"}, {"p_kumush", "★ Kumush toj"}, {"p_samuray", "★ Samuray"}, {"p_ajdar", "★ Ajdar"}, {"p_firavn", "★ Fir’avn"}, {"p_kiber", "★ Kiber"}, {"p_doppi", "★ Chust do‘ppi"}, {"doppi", "Do‘ppi"}, {"qorbobo", "Qorbobo"}, {"kovboy", "Kovboy"},
+            {{"", "Kiyimsiz"}, {"doppi", "Do‘ppi"}, {"qorbobo", "Qorbobo"}, {"kovboy", "Kovboy"},
                     {"tsilindr", "Silindr"}, {"viking", "Viking"}, {"quloqchin", "Quloqchin"},
-                    {"quruvchi", "Kaska"}, {"bitiruvchi", "Bitiruvchi"}, {"qirol", "Toj"}, {"baqa", "Baqa"}, {"panda", "Panda"}, {"akula", "Akula"}, {"qovoq", "Qovoq"}, {"kosmos", "Kosmonavt"}, {"ritsar", "Ritsar"}, {"ninja", "Ninja"}, {"pirat", "Pirat"}, {"tarvuz", "Tarvuz"}, {"kozoynak", "Ko‘zoynak"}, {"robot", "Robot"}, {"qahramon", "Superqahramon"}, {"sehrgar", "Sehrgar"}, {"gul", "Gulchambar"}, {"ot", "O‘t o‘chiruvchi"}},
+                    {"quruvchi", "Kaska"}, {"bitiruvchi", "Bitiruvchi"}, {"qirol", "Toj"},
+                    {"toj", "Qirollik toji"}, {"samuray", "Samuray"}, {"ajdar", "Ajdar"}, {"bori", "Bo‘ri"}, {"kosmos", "Kosmonavt"}, {"doppi2", "Chust do‘ppi"}, {"kiber", "Kiber"}, {"firavn", "Fir’avn"}},
             {{"", "Oddiy"}, {"ajdar", "Ajdar"}, {"burgut", "Burgut"}, {"qirol", "Qirol"}, {"muz", "Muz"},
                     {"qaqnus", "Qaqnus"}, {"ninja", "Ninja"}, {"ritsar", "Ritsar"}, {"qaroqchi", "Qaroqchi"},
                     {"yarasa", "Yarasa"}, {"chaqmoq", "Chaqmoq"}, {"milliy", "Milliy"},
@@ -244,13 +245,15 @@ final class SkinPickerDialog {
      * show the chosen skin wearing the item.
      */
     private static Bitmap preview(Context context, int tab, String name) {
-        Bitmap result = Bitmap.createBitmap(112, 128, Bitmap.Config.ARGB_8888);
+        Bitmap result = Bitmap.createBitmap(224, 256, Bitmap.Config.ARGB_8888);
         Canvas canvas = new Canvas(result);
-        canvas.scale(4, 4);
+        canvas.scale(8, 8);
+        android.graphics.Paint sharp = new android.graphics.Paint();
+        sharp.setFilterBitmap(false);
         try {
             if (tab >= SHIELD) {
                 if (!name.isEmpty()) canvas.drawBitmap(load(context, "shields/" + name + ".png"),
-                        flagFace(context, name), new Rect(8, 5, 20, 27), null);
+                        flagFace(context, name), new Rect(8, 5, 20, 27), sharp);
                 return result;
             }
             Bitmap skin, hat = null, back = null, wings = null;
@@ -278,15 +281,15 @@ final class SkinPickerDialog {
                     canvas.save();
                     if (side == 1) canvas.scale(-1, 1, 14, 0);
                     canvas.rotate(14, 12, 8);
-                    canvas.drawBitmap(wings, new Rect(36 * k, 2 * k, 46 * k, 22 * k), new Rect(4, 8, 14, 28), null);
+                    canvas.drawBitmap(wings, new Rect(36 * k, 2 * k, 46 * k, 22 * k), new Rect(4, 8, 14, 28), sharp);
                     canvas.restore();
                 }
             }
             int k = skin.getWidth() / 64;
             for (int[] f : FRONT) {
                 Rect to = new Rect(f[6] + 6, f[7], f[6] + 6 + f[4], f[7] + f[5]);
-                canvas.drawBitmap(skin, new Rect(f[0] * k, f[1] * k, (f[0] + f[4]) * k, (f[1] + f[5]) * k), to, null);
-                canvas.drawBitmap(skin, new Rect(f[2] * k, f[3] * k, (f[2] + f[4]) * k, (f[3] + f[5]) * k), to, null);
+                canvas.drawBitmap(skin, new Rect(f[0] * k, f[1] * k, (f[0] + f[4]) * k, (f[1] + f[5]) * k), to, sharp);
+                canvas.drawBitmap(skin, new Rect(f[2] * k, f[3] * k, (f[2] + f[4]) * k, (f[3] + f[5]) * k), to, sharp);
             }
         } catch (IOException e) {
             android.util.Log.w("SkinPickerDialog", "Cannot read " + name, e);

@@ -23,6 +23,9 @@ public class PicoHeroView extends View {
 
     public PicoHeroView(Context context, AttributeSet attrs) {
         super(context, attrs);
+        // Android 10+ da Paint standart holatda silliqlaydi va piksellar xiralashadi
+        mPaint.setFilterBitmap(false);
+        mPaint.setAntiAlias(false);
         BitmapFactory.Options options = new BitmapFactory.Options();
         options.inScaled = false;
         mSkin = mDefaultSkin = BitmapFactory.decodeResource(getResources(), R.drawable.pico_skin, options);

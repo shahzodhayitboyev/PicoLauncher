@@ -70,6 +70,10 @@ public class ControlButton extends TextView implements ControlInterface {
     @Override
     public View getControlView() {return this;}
 
+    // Konstruktorda tugma hali layoutga qo‘shilmagan, getParent() null qaytaradi
+    @Override
+    public ControlLayout getControlLayoutParent() {return mControlLayout;}
+
     public ControlData getProperties() {
         return mProperties;
     }

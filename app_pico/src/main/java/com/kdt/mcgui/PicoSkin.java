@@ -38,7 +38,8 @@ public final class PicoSkin {
         int size = hat == null ? 128 : Math.max(128, hat.getWidth());
         Bitmap result = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
         Canvas canvas = new Canvas(result);
-        Paint paint = new Paint();   // no filtering, so pixels stay sharp
+        Paint paint = new Paint();
+        paint.setFilterBitmap(false);   // on by default since Android 10
         canvas.drawBitmap(skin, null, new Rect(0, 0, size, size), paint);
         if (hat != null) {
             Rect area = new Rect(size / 2, 0, size, size / 4);
@@ -54,7 +55,7 @@ public final class PicoSkin {
 
     /** Square skins only: 64x64, or 128x128 HD. */
     public static boolean valid(Bitmap b) {
-        return b != null && b.getWidth() == b.getHeight() && (b.getWidth() == 64 || b.getWidth() == 128 || b.getWidth() == 256);
+        return b != null && b.getWidth() == b.getHeight() && (b.getWidth() == 64 || b.getWidth() == 128 || b.getWidth() == 256 || b.getWidth() == 512);
     }
 
     /** Blocking. Online accounts use their own skin, offline ones the chosen file. Null = default. */
