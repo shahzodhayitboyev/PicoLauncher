@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="match_parent">
+<ImageView android:layout_width="0dp" android:layout_height="0dp" android:src="@drawable/pico_bg" android:scaleType="centerCrop"
+    android:importantForAccessibility="no" app:layout_constraintTop_toTopOf="parent" app:layout_constraintBottom_toBottomOf="parent"
+    app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" />
+<LinearLayout android:id="@+id/brand_header" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="@dimen/_10sdp" android:gravity="center_vertical"
+    app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toTopOf="@id/setting_button" app:layout_constraintBottom_toBottomOf="@id/setting_button">
+<ImageView android:layout_width="@dimen/_34sdp" android:layout_height="@dimen/_34sdp" android:src="@drawable/pico_logo" android:importantForAccessibility="no"/>
+<LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="@dimen/_6sdp" android:orientation="vertical">
+<LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content">
+<TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:textStyle="bold" android:shadowColor="#000000" android:shadowRadius="6" android:text="Pico " android:textColor="#FFFFFF" android:textSize="@dimen/_14ssp"/>
+<TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:textStyle="bold" android:shadowColor="#000000" android:shadowRadius="6" android:text="Launcher" android:textColor="#6CF23A" android:textSize="@dimen/_14ssp"/>
+</LinearLayout>
+<TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Play. Enjoy. No Lag." android:textColor="#FFFFFF" android:textSize="@dimen/_7ssp"/>
+</LinearLayout>
+</LinearLayout>
+<com.kdt.mcgui.AccountSpinner android:id="@+id/account_spinner" android:layout_width="@dimen/_180sdp" android:layout_height="@dimen/_36sdp"
+    android:layout_marginEnd="@dimen/_8sdp" android:dropDownWidth="@dimen/_180sdp" android:dropDownVerticalOffset="@dimen/_36sdp"
+    app:layout_constraintEnd_toStartOf="@id/setting_button" app:layout_constraintTop_toTopOf="@id/setting_button" />
+<ImageButton android:id="@+id/setting_button" android:layout_width="@dimen/_36sdp" android:layout_height="@dimen/_36sdp"
+    android:layout_margin="@dimen/_8sdp" android:padding="@dimen/_8sdp" android:scaleType="fitCenter" android:background="@drawable/pico_panel"
+    android:src="@drawable/ic_menu_settings" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toTopOf="parent" />
+<androidx.fragment.app.FragmentContainerView android:id="@+id/container_fragment" android:name="git.artdeell.mojo.fragments.MainMenuFragment"
+    android:layout_width="match_parent" android:layout_height="0dp" android:layout_marginTop="@dimen/_4sdp"
+    app:layout_constraintTop_toBottomOf="@id/setting_button" app:layout_constraintBottom_toTopOf="@id/progress_layout" />
+<com.kdt.mcgui.ProgressLayout android:id="@+id/progress_layout" android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:visibility="gone" app:layout_constraintBottom_toBottomOf="parent" />
+</androidx.constraintlayout.widget.ConstraintLayout>

@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Light or not? -->
+    <style name="MojoLauncher" parent="@style/Theme.AppCompat.NoActionBar">
+        <item name="windowNoTitle">true</item>
+        <item name="windowActionBar">false</item>
+        <item name="android:windowContentOverlay">@null</item>
+        <item name="android:statusBarColor">@color/background_status_bar</item>
+        <item name="android:navigationBarColor">@color/background_app</item>
+        <item name="preferenceTheme">@style/PreferenceThemeOverlay.v14.Material</item>
+        <item name="android:textSize">@dimen/_12ssp</item>
+        <item name="dialogCornerRadius">22dp</item>
+        <item name="alertDialogTheme">@style/PicoLauncher.Dialog</item>
+        <item name="spinnerStyle">@style/PicoLauncher.Spinner</item>
+        <item name="colorAccent">#00E676</item>
+        <item name="android:seekBarStyle">@style/PicoLauncher.SeekBar</item>
+        <item name="seekBarStyle">@style/PicoLauncher.SeekBar</item>
+        <item name="android:switchStyle">@style/PicoLauncher.Switch</item>
+        <item name="switchStyle">@style/PicoLauncher.Switch</item>
+        <item name="buttonStyle">@style/PicoLauncher.Button</item>
+        <item name="android:buttonStyleToggle">@style/PicoLauncher.Button.Toggle</item>
+    </style>
+
+    <style name="PicoLauncher.AppTheme" parent="MojoLauncher"/>
+
+    <style name="PicoLauncher.Dialog" parent="ThemeOverlay.AppCompat.Dialog.Alert">
+        <item name="android:windowBackground">@drawable/pico_dialog</item>
+        <item name="colorAccent">#00E676</item>
+        <item name="buttonBarButtonStyle">@style/PicoLauncher.DialogButton</item>
+    </style>
+
+    <style name="PicoLauncher.DialogButton" parent="Widget.AppCompat.Button.ButtonBar.AlertDialog">
+        <item name="android:textColor">#00E676</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="PicoLauncher.Spinner" parent="Widget.AppCompat.Spinner">
+        <item name="android:popupBackground">@drawable/pico_popup</item>
+    </style>
+
+    <style name="PicoLauncher.SeekBar" parent="Widget.AppCompat.SeekBar">
+        <item name="android:progressDrawable">@drawable/minepb_progress</item>
+        <item name="android:thumb">@drawable/mineknob_on_unfiltered</item>
+        <item name="android:thumbOffset">0dp</item>
+        <item name="android:maxHeight">4dp</item>
+        <item name="android:minHeight">4dp</item>
+    </style>
+
+    <style name="PicoLauncher.Switch" parent="Widget.AppCompat.CompoundButton.Switch">
+        <item name="track">@drawable/mineknob_track_mask_unfiltered</item>
+        <item name="trackTint">@color/mineknob_track_tint</item>
+        <item name="trackTintMode">multiply</item>
+        <item name="android:thumb">@drawable/mineknob_switch</item>
+        <item name="switchMinWidth">40dp</item>
+    </style>
+
+    <style name="PicoLauncher.Button" parent="Widget.AppCompat.Button">
+        <item name="android:background">@drawable/button_flat</item>
+    </style>
+
+    <style name="PicoLauncher.Button.Toggle" parent="PicoLauncher.Button">
+        <item name="android:background">@drawable/button_flat_toggle</item>
+    </style>
+
+
+    <style name="LauncherFragment_Divider">
+        <item name="android:layout_width">@dimen/padding_tiny</item>
+        <item name="android:layout_height">0dp</item>
+        <item name="android:background">@color/divider</item>
+    </style>
+
+    <style name="LauncherMenuButton" parent="Widget.AppCompat.Button">
+        <item name="android:background">@drawable/menu_card</item>
+    </style>
+
+    <style name="LauncherMenuButton.Universal" parent="LauncherMenuButton">
+        <item name="android:layout_height">@dimen/_66sdp</item>
+    </style>
+
+    <style name="ThickDivider">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">@dimen/_1sdp</item>
+        <item name="android:background">?android:attr/listDivider</item>
+    </style>
+
+    <item name="dimension_tracker" type="id" />
+    <style name="DimensionTracker">
+        <item name="android:id">@id/dimension_tracker</item>
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">match_parent</item>
+    </style>
+</resources>

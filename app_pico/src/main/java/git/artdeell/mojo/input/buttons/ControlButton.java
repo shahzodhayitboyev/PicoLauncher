@@ -1,0 +1,330 @@
+package git.artdeell.mojo.input.buttons;
+
+import git.artdeell.mojo.LwjglGlfwKeycode;
+import git.artdeell.mojo.game.platform.Platform;
+import git.artdeell.mojo.game.GameView;
+import static git.artdeell.mojo.CallbackBridge.sendMouseButton;
+
+import android.annotation.SuppressLint;
+import android.content.res.ColorStateList;
+import android.graphics.Canvas;
+import android.graphics.Color;
+import android.graphics.Paint;
+import android.graphics.PorterDuff;
+import android.util.Log;
+import android.util.TypedValue;
+import android.view.Gravity;
+import android.view.HapticFeedbackConstants;
+import android.view.KeyEvent;
+import android.view.MotionEvent;
+import android.view.View;
+import android.widget.TextView;
+
+import git.artdeell.mojo.game.GameActivity;
+
+import git.artdeell.mojo.R;
+
+import git.artdeell.mojo.Tools;
+import git.artdeell.mojo.input.ControlData;
+import git.artdeell.mojo.input.ControlLayout;
+import git.artdeell.mojo.input.handleview.EditControlSideDialog;
+import git.artdeell.mojo.prefs.LauncherPreferences;
+
+import git.artdeell.mojo.CallbackBridge;
+
+import static git.artdeell.mojo.input.buttons.BackgroundTint.DEFAULT_TINT_LIST;
+import static git.artdeell.mojo.input.buttons.BackgroundTint.TOGGLE_TINT_LIST;
+import static git.artdeell.mojo.game.platform.Platform.PLATFORM;
+
+@SuppressLint({"ViewConstructor", "AppCompatCustomView"})
+public class ControlButton extends TextView implements ControlInterface {
+    private final Paint mRectPaint = new Paint();
+    protected ControlData mProperties;
+    private final ControlLayout mControlLayout;
+
+    /* Cache value from the ControlData radius for drawing purposes */
+    private float mComputedRadius;
+    private boolean mHasBitmap;
+    private android.graphics.Path mIcon;
+
+    protected boolean mIsToggled = false;
+
+    public ControlButton(ControlLayout layout, ControlData properties) {
+        super(layout.getContext());
+        mControlLayout = layout;
+        setGravity(Gravity.CENTER);
+        setAllCaps(LauncherPreferences.PREF_BUTTON_ALL_CAPS);
+        setTextColor(Color.WHITE);
+        setPadding(4, 4, 4, 4);
+        setTextSize(14); // Nullify the default size setting
+        setOutlineProvider(null); // Disable shadow casting, removing one drawing pass
+
+        //setOnLongClickListener(this);
+
+        //When a button is created, the width/height has yet to be processed to fit the scaling.
+        setProperties(preProcessProperties(properties, layout));
+
+        injectBehaviors();
+    }
+
+    @Override
+    public View getControlView() {return this;}
+
+    public ControlData getProperties() {
+        return mProperties;
+    }
+
+    private void setupBitmapTint() {
+        BackgroundTint.applyToggleTint(getContext());
+        ColorStateList tintStateList = mProperties.isToggle ? TOGGLE_TINT_LIST : DEFAULT_TINT_LIST;
+        setBackgroundTintList(tintStateList);
+        setBackgroundTintMode(PorterDuff.Mode.SRC_ATOP);
+    }
+
+    private void setupNormalTint() {
+        mComputedRadius = ControlInterface.super.computeCornerRadius(mProperties.cornerRadius);
+        setBackgroundTintList(null);
+        if (mProperties.isToggle) {
+            //For the toggle layer
+            final TypedValue value = new TypedValue();
+            getContext().getTheme().resolveAttribute(R.attr.colorAccent, value, true);
+            mRectPaint.setColor(value.data);
+            mRectPaint.setAlpha(BackgroundTint.BACKGROUND_TOGGLE_TINT_ALPHA);
+        } else {
+            mRectPaint.setColor(Color.WHITE);
+            mRectPaint.setAlpha(BackgroundTint.BACKGROUND_DEFAULT_TINT_ALPHA);
+        }
+    }
+
+    public void setProperties(ControlData properties, boolean changePos) {
+        mProperties = properties;
+        ControlInterface.super.setProperties(properties, changePos);
+
+        mHasBitmap = Tools.isValidString(mProperties.bitmapTag);
+
+        if(mHasBitmap) setupBitmapTint();
+        else setupNormalTint();
+
+        mIcon = mHasBitmap ? null : ControlIcons.get(properties.name);
+        if(mIcon != null) {
+            setBackground(null);
+            setText("");
+            setContentDescription(properties.name);
+        } else {
+            setText(properties.name);
+            ControlInterface.super.setBackground();
+        }
+    }
+
+    // Ikonkali tugma fonini o'zi chizadi, layout o'zgarganda qayta tiklanmasin
+    @Override
+    public void setBackground() {
+        if(mIcon == null) ControlInterface.super.setBackground();
+        else invalidate();
+    }
+
+    @Override
+    protected void onDraw(Canvas canvas) {
+        super.onDraw(canvas);
+        if(mIcon != null) {
+            float stroke = Tools.dpToPx(mProperties.strokeWidth * (mControlLayout.getLayoutScale() / 100f));
+            ControlIcons.draw(canvas, mProperties, mIcon, getWidth(), getHeight(),
+                    ControlInterface.super.computeCornerRadius(mProperties.cornerRadius), stroke, isActivated());
+            return;
+        }
+        // Bitmap uses a tint list, so don't do any custom rendering
+        if(mHasBitmap || !isActivated()) return;
+        canvas.drawRoundRect(0, 0, getWidth(), getHeight(), mComputedRadius, mComputedRadius, mRectPaint);
+    }
+
+    @Override
+    public boolean isActivated() {
+        // Any possible side effects?
+        return super.isActivated() || (mProperties.isToggle && mIsToggled);
+    }
+
+    public void loadEditValues(EditControlSideDialog editControlPopup){
+        editControlPopup.loadValues(getProperties());
+    }
+
+    /** Add another instance of the ControlButton to the parent layout */
+    public void cloneButton(){
+        ControlData cloneData = new ControlData(getProperties());
+        cloneData.dynamicX = "0.5 * ${screen_width}";
+        cloneData.dynamicY = "0.5 * ${screen_height}";
+        ((ControlLayout) getParent()).addControlButton(cloneData);
+    }
+
+    /** Remove any trace of this button from the layout */
+    public void removeButton() {
+        ControlLayout parent = getControlLayoutParent();
+        if(parent == null) return;
+        parent.getLayout().mControlDataList.remove(getProperties());
+        parent.removeView(this);
+    }
+
+    @Override
+    public void handlePressed() {
+        performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
+        if(!getProperties().isToggle){
+            sendKeyPresses(true);
+        }
+    }
+
+    @Override
+    public void handleReleased() {
+        if(!triggerToggle()) {
+            sendKeyPresses(false);
+        }
+    }
+
+    private float mLastTouchX, mLastTouchY;
+
+    private boolean hasKey(int... keys) {
+        for(int keycode : mProperties.keycodes) {
+            for(int key : keys) if(keycode == key) return true;
+        }
+        return false;
+    }
+
+    /** Held buttons that also turn the camera when the finger is dragged */
+    private boolean isLookButton() {
+        return !mProperties.isToggle && (mProperties.passThruEnabled
+                || hasKey(ControlData.SPECIALBTN_MOUSEPRI, ControlData.SPECIALBTN_MOUSESEC));
+    }
+
+    /** Whether a finger can slide between this button and its neighbours */
+    public static boolean canSwipe(ControlData data) {
+        if(data.isSwipeable) return true;
+        if(data.isToggle) return false;
+        for(int keycode : data.keycodes) {
+            if(keycode == LwjglGlfwKeycode.GLFW_KEY_W || keycode == LwjglGlfwKeycode.GLFW_KEY_A
+                    || keycode == LwjglGlfwKeycode.GLFW_KEY_S || keycode == LwjglGlfwKeycode.GLFW_KEY_D
+                    || keycode == LwjglGlfwKeycode.GLFW_KEY_SPACE
+                    || keycode == ControlData.SPECIALBTN_MOUSEPRI
+                    || keycode == ControlData.SPECIALBTN_MOUSESEC) return true;
+        }
+        return false;
+    }
+
+    @SuppressLint("ClickableViewAccessibility")
+    @Override
+    public boolean onTouchEvent(MotionEvent event) {
+        ControlData properties = getProperties();
+        int action = event.getActionMasked();
+        boolean look = isLookButton();
+        GameView gameSurface = getControlLayoutParent().getGameSurface();
+
+        if(look && gameSurface != null) {
+            if(Platform.isGrabbing()) {
+                if(action == MotionEvent.ACTION_MOVE) {
+                    gameSurface.moveCamera(event.getX() - mLastTouchX, event.getY() - mLastTouchY);
+                }
+                mLastTouchX = event.getX();
+                mLastTouchY = event.getY();
+            } else if(properties.passThruEnabled && action != MotionEvent.ACTION_DOWN) {
+                gameSurface.dispatchTouchEvent(event);
+            }
+        }
+
+        // A look button stays held while dragging, so it never hands the finger over
+        if(!look && canSwipe(properties)) {
+            getControlLayoutParent().onTouch(this, event);
+            return true;
+        }
+
+        switch (action){
+            case MotionEvent.ACTION_DOWN: // 0
+            case MotionEvent.ACTION_POINTER_DOWN: // 5
+                handlePressed();
+                break;
+            case MotionEvent.ACTION_UP: // 1
+            case MotionEvent.ACTION_CANCEL: // 3
+            case MotionEvent.ACTION_POINTER_UP: // 6
+                handleReleased();
+                break;
+            case MotionEvent.ACTION_MOVE:
+                return true;
+            default:
+                return false;
+        }
+
+        return super.onTouchEvent(event);
+    }
+
+
+
+    @SuppressWarnings("BooleanMethodIsAlwaysInverted")
+    public boolean triggerToggle(){
+        //returns true a the toggle system is triggered
+        if(mProperties.isToggle){
+            mIsToggled = !mIsToggled;
+            invalidate();
+            sendKeyPresses(mIsToggled);
+            return true;
+        }
+        return false;
+    }
+
+    public void sendKeyPresses(boolean isDown){
+        setActivated(isDown);
+        for(int keycode : mProperties.keycodes){
+            if(keycode >= KeyEvent.KEYCODE_UNKNOWN){
+                CallbackBridge.setModifiers(keycode, isDown);
+                int modifiers = CallbackBridge.getCurrentMods();
+                PLATFORM.sendKeyEvent(keycode, isDown ? 1 : 0, modifiers);
+            }else{
+                Log.i("punjabilauncher", "sendSpecialKey("+keycode+","+isDown+")");
+                sendSpecialKey(keycode, isDown);
+            }
+        }
+    }
+
+    private void sendSpecialKey(int keycode, boolean isDown){
+        switch (keycode) {
+            case ControlData.SPECIALBTN_KEYBOARD:
+                if(isDown) GameActivity.switchKeyboardState(false);
+                break;
+
+            case ControlData.SPECIALBTN_KEYBOARDPAN:
+                if(isDown) GameActivity.switchKeyboardState(true);
+                break;
+
+            case ControlData.SPECIALBTN_TOGGLECTRL:
+                if(isDown)getControlLayoutParent().toggleControlVisible();
+                break;
+
+            case ControlData.SPECIALBTN_VIRTUALMOUSE:
+                if(isDown) GameActivity.toggleMouse(getContext());
+                break;
+
+            case ControlData.SPECIALBTN_MOUSEPRI:
+                sendMouseButton(MotionEvent.BUTTON_PRIMARY, isDown);
+                break;
+
+            case ControlData.SPECIALBTN_MOUSEMID:
+                sendMouseButton(MotionEvent.BUTTON_TERTIARY, isDown);
+                break;
+
+            case ControlData.SPECIALBTN_MOUSESEC:
+                sendMouseButton(MotionEvent.BUTTON_SECONDARY, isDown);
+                break;
+
+            case ControlData.SPECIALBTN_SCROLLDOWN:
+                if (!isDown) CallbackBridge.sendScroll(0, 1d);
+                break;
+
+            case ControlData.SPECIALBTN_SCROLLUP:
+                if (!isDown) CallbackBridge.sendScroll(0, -1d);
+                break;
+            case ControlData.SPECIALBTN_MENU:
+                if(!isDown) mControlLayout.notifyAppMenu();
+                break;
+        }
+    }
+
+    @Override
+    public boolean hasOverlappingRendering() {
+        return false;
+    }
+}

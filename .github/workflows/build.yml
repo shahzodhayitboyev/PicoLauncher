@@ -1,0 +1,57 @@
+name: Pico Launcher (APK + EXE)
+on: [push, workflow_dispatch]
+jobs:
+  apk:
+    runs-on: ubuntu-22.04
+    strategy:
+      fail-fast: false
+      matrix:
+        abi: [arm, x86_64]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: Submodullarni yuklash (zip orqali yuklangan bo'lsa)
+        run: |
+          for p in glfw:glfw mojoexec:mojoexec sdl:MojoSDL NoBlocklist:NoBlocklist; do
+            d=${p%:*}
+            if [ -z "$(ls -A $d 2>/dev/null)" ]; then
+              git clone --recursive --depth 1 https://github.com/MojoLauncher/${p#*:} $d
+            fi
+          done
+      - name: jni ichidagi havolalarni tiklash
+        run: |
+          for d in glfw mojoexec sdl; do
+            test -f $d/CMakeLists.txt || { echo "$d/CMakeLists.txt topilmadi"; exit 1; }
+            rm -rf app_pico/src/main/jni/$d
+            ln -s ../../../../$d app_pico/src/main/jni/$d
+          done
+      - uses: dawidd6/action-download-artifact@v6
+        continue-on-error: true
+        with: {repo: MojoLauncher/LTW, workflow: android.yml, workflow_conclusion: success, name: output-aar, path: app_pico/libs}
+      - uses: dawidd6/action-download-artifact@v6
+        continue-on-error: true
+        with: {repo: MojoLauncher/mesa-unified2, workflow: android.yml, workflow_conclusion: success, branch: mojo/26.3, name: mesa-aar, path: app_pico/libs}
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '17'}
+      - uses: gradle/actions/setup-gradle@v4
+        with: {gradle-version: '8.14.5'}
+      - name: Build
+        run: |
+          gradle :app_pico:assembleNoruntimeRelease -Pabi=${{ matrix.abi }}
+          mkdir out
+          cp app_pico/build/outputs/apk/noruntime/release/*.apk out/PicoLauncher-1.9.2-${{ matrix.abi }}.apk
+      - uses: actions/upload-artifact@v4
+        with: {name: "PicoLauncher-${{ matrix.abi }}", path: out/*.apk}
+
+  exe:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install minecraft-launcher-lib==8.0 pyinstaller==6.16.0 pillow==11.3.0
+      - run: pyinstaller --onefile --windowed --optimize 2 --exclude-module unittest --exclude-module pydoc --exclude-module doctest --name PicoLauncher --icon pico.ico --add-data "pico.ico;." --add-data "bg.jpg;." --collect-data minecraft_launcher_lib pico.py
+        working-directory: windows
+      - uses: actions/upload-artifact@v4
+        with: {name: PicoLauncher-windows, path: windows/dist/PicoLauncher.exe}

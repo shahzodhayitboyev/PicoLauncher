@@ -1,0 +1,12 @@
+/.gradle
+/build
+/*/build
+app_pico/src/main/assets/components/jre
+/app_pico/src/main/assets/components/jre-new/
+/app_pico/src/main/assets/components/jre-21/
+local.properties
+.idea/
+app_pico/.cxx/
+.vs/
+/curseforge_key.txt
+/app_pico/libs/ltw-release.aar
